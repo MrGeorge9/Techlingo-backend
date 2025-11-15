@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: techlingo-backend
+
+  # Database Configuration - PostgreSQL (Docker)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/techlingo
+    driver-class-name: org.postgresql.Driver
+    username: techlingo_user
+    password: techlingo_pass
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Use SQL scripts for schema creation
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  # Enable JPA Auditing
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: default
+
+# Server Configuration
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# JWT Configuration
+jwt:
+  secret: TechlingoSecretKeyForJWTAuthenticationAndAuthorizationMustBeLongEnough
+  expiration: 86400000 # 24 hours in milliseconds
+
+# Application Configuration
+app:
+  data-initializer:
+    enabled: false  # Disable DataInitializer - using SQL scripts instead
+
+# Logging
+logging:
+  level:
+    root: INFO
+    sk.techlingo: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/techlingo}
+    username: ${DATABASE_USERNAME:techlingo_user}
+    password: ${DATABASE_PASSWORD:techlingo_pass}
+
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    sk.techlingo: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: INFO

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: techlingo-postgres
+    environment:
+      POSTGRES_DB: techlingo
+      POSTGRES_USER: techlingo_user
+      POSTGRES_PASSWORD: techlingo_pass
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/main/resources/db/init:/docker-entrypoint-initdb.d
+    networks:
+      - techlingo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techlingo_user -d techlingo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  techlingo-network:
+    driver: bridge
